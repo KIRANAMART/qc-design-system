@@ -7,7 +7,7 @@ KiranaMart's own design system on shadcn/ui (approved 9 Dec 2026, docs 05 and 13
 Published to GitHub Packages with one shared semver version (Changesets). The scope is `@kiranamart` because GitHub Packages requires the owner name as scope; docs that say `@qc/...` mean these packages.
 
 ## Status
-KAN-48 (DS-1) set up the workspace, build, tests, CI and release. KAN-49 (DS-2) added the tokens (green theme) and the web Storybook. KAN-50 PR A added the first web components (shadcn/ui on Base UI, see `packages/ui-web/README.md`); PR B adds Form, Stepper, DataTable. Native Storybook with APP-3.
+KAN-48 (DS-1) set up the workspace, build, tests, CI and release. KAN-49 (DS-2) added the tokens (green theme) and the web Storybook. KAN-50 added the web components (shadcn/ui on Base UI): PR A base components, PR B Form (`useAppForm`), Stepper (for Stepperize) and server-side DataTable; usage in `packages/ui-web/README.md`. Native Storybook with APP-3.
 
 ## Commands (pnpm 10, Node 22)
 | Task | Command |
@@ -29,7 +29,7 @@ CI: `pr-checks.yml` runs governance + shared `node-quality.yml@v1` (required che
 - ui-web styles only with token classes (test `src/lib/tokens-only.test.ts`); no hex/rgb or Tailwind palette colours.
 - Breaking changes need a major version bump and a migration note.
 - Every PR that changes a package has a changeset and runs `pnpm version-packages` before merge; `scripts/check-release.mjs` stops a release that skipped it.
-- `react`, `react-dom`, `react-native` are peer dependencies; `autoInstallPeers` is off, so add what a package needs for its tests as a devDependency.
+- `react`, `react-dom`, `react-native`, `@tanstack/react-form`, `@tanstack/react-table` (and optional `@stepperize/react`) are peer dependencies; `autoInstallPeers` is off, so add what a package needs for its tests as a devDependency.
 - The npm token never goes in the repo `.npmrc` (registry line only).
 - Tokens: change colours only in `packages/tokens/src/primitives.ts`; roles live in `semantic.ts`. Outputs (`tokens.css`, `tailwind.css`, `nativeTheme`) are generated, never hand-edited. Every `X-foreground` must pass 4.5:1 on `X` (test).
 

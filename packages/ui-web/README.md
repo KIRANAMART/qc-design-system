@@ -28,7 +28,31 @@ Dark mode: put the `dark` class on `<html>`.
 | Card, Skeleton, Spinner | loading states |
 | Toast | Sonner; render `<Toaster />` once, call `toast('...')` |
 
-Coming in PR B: Form (TanStack Form + Zod), Stepper, DataTable.
+| Field, Label, Textarea, Separator, Table | building blocks (Field = label + control + help + error) |
+
+## Forms (KAN-50 PR B)
+Install the peers in the app: `pnpm add @tanstack/react-form zod`.
+```tsx
+const form = useAppForm({ defaultValues, validators: { onSubmit: schema }, onSubmit: ({ value }) => save(value) });
+<form noValidate onSubmit={(e) => { e.preventDefault(); void form.handleSubmit(); }}>
+  <form.AppField name='phone' children={(f) => <f.TextField label='Mobile number' type='tel' required />} />
+  <form.AppForm><form.SubmitButton>Save</form.SubmitButton></form.AppForm>
+</form>
+```
+Fields: `TextField`, `TextareaField`, `SelectField`, `CheckboxField`. Errors show after the user touches a field or presses submit, and are linked to the input for screen readers.
+
+## Stepper
+`pnpm add @stepperize/react`. Stepperize runs the flow (per-step Zod schema, Back/Next); ui-web draws it: `<StepperNav steps={stepper.steps} stateOf={stepper.state} />`, `StepperPanel`, `StepperActions`. See the Stepper story (checkout: Address, Slot, Payment).
+
+## DataTable (server-side)
+`pnpm add @tanstack/react-table`. The app owns one `query` object (`pageIndex`, `pageSize`, `sort`, `search`, `filters`), sends it to the API and passes rows + `rowCount` back:
+```tsx
+const [query, setQuery] = useState(emptyDataTableQuery(20));   // in qc-admin-web: keep it in the URL with nuqs
+const { data, isFetching } = useQuery({ queryKey: ['orders', query], queryFn: () => api.orders(query) });
+<DataTable aria-label='Orders' columns={columns} data={data?.rows ?? []} rowCount={data?.total ?? 0}
+  query={query} onQueryChange={setQuery} getRowId={(o) => o.id} loading={isFetching} filters={filters} />
+```
+Search waits 300 ms after typing; every search/filter/sort change goes back to page 1.
 
 ## Rules
 - Style only with token classes (`bg-primary`, `text-muted-foreground`, `bg-overlay/40`). A test fails on hex/rgb colours or Tailwind palette classes like `bg-red-500`.

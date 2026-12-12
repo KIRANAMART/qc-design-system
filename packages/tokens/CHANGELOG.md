@@ -1,5 +1,11 @@
 # @kiranamart/tokens
 
+## 0.4.0
+
+### Minor Changes
+
+- Dark theme `destructive` is now red-400 with dark text, so error messages are readable on dark backgrounds (was 3.96:1, now 6.9:1). New primitive `red.400`. Test added: destructive text must pass 4.5:1 on background, card and popover.
+
 ## 0.3.0
 
 ### Minor Changes

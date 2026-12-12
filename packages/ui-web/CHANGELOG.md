@@ -1,5 +1,11 @@
 # @kiranamart/ui-web
 
+## 0.4.0
+
+### Minor Changes
+
+- Form, Stepper and DataTable (KAN-50, PR B). `useAppForm` (TanStack Form) with TextField, TextareaField, SelectField, CheckboxField and SubmitButton; Field, Textarea, Label, Separator and Table primitives; Stepper UI (StepperNav, StepperPanel, StepperActions) for Stepperize flows; server-side DataTable (search, filters, sort, pagination through one `query` object). New peer dependencies: `@tanstack/react-form`, `@tanstack/react-table`, optional `@stepperize/react`.
+
 ## 0.3.0
 
 ### Minor Changes

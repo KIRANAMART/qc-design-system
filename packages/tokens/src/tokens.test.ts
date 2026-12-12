@@ -76,6 +76,17 @@ describe('accessibility (WCAG AA, 4.5:1 for normal text)', () => {
     }
   }
 
+  // Error messages and invalid labels use text-destructive straight on the page and on cards.
+  for (const theme of ['light', 'dark'] as const) {
+    for (const surface of ['background', 'card', 'popover'] as const) {
+      it(`${theme}: destructive text readable on ${surface}`, () => {
+        const colors = tokens.colors[theme];
+        const ratio = contrastRatio(colors.destructive, colors[surface]);
+        expect(ratio, `${colors.destructive} on ${colors[surface]}`).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+
   it('contrastRatio matches known values', () => {
     expect(contrastRatio('#FFFFFF', '#000000')).toBeCloseTo(21, 0);
     expect(contrastRatio('#FFFFFF', '#0F7B5F')).toBeCloseTo(5.23, 2);
