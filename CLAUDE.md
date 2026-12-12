@@ -7,7 +7,7 @@ KiranaMart's own design system on shadcn/ui (approved 9 Dec 2026, docs 05 and 13
 Published to GitHub Packages with one shared semver version (Changesets). The scope is `@kiranamart` because GitHub Packages requires the owner name as scope; docs that say `@qc/...` mean these packages.
 
 ## Status
-KAN-48 (DS-1) set up the workspace, build, tests, CI and release. KAN-49 (DS-2) added the tokens (green theme) and the web Storybook. Web components come in KAN-50; native Storybook with APP-3.
+KAN-48 (DS-1) set up the workspace, build, tests, CI and release. KAN-49 (DS-2) added the tokens (green theme) and the web Storybook. KAN-50 PR A added the first web components (shadcn/ui on Base UI, see `packages/ui-web/README.md`); PR B adds Form, Stepper, DataTable. Native Storybook with APP-3.
 
 ## Commands (pnpm 10, Node 22)
 | Task | Command |
@@ -18,14 +18,15 @@ KAN-48 (DS-1) set up the workspace, build, tests, CI and release. KAN-49 (DS-2) 
 | Lint / format | `pnpm lint` (oxlint), `pnpm format` (oxfmt) |
 | **Tests** | `pnpm test` (Vitest, files `packages/*/src/**/*.test.ts(x)`) |
 | Storybook | `pnpm storybook` (http://localhost:6006), `pnpm build-storybook` |
-| **Storybook check** | `pnpm build-storybook && pnpm test:e2e` (Playwright, `e2e/`) |
+| **Storybook check** | `pnpm build-storybook && pnpm test:e2e` (Playwright, `e2e/`: token check + axe accessibility check on every component story) |
 | Release | `pnpm changeset`, then `pnpm version-packages` in the same PR; the `release` workflow publishes after merge |
 
 CI: `pr-checks.yml` runs governance + shared `node-quality.yml@v1` (required check "quality / Node quality (lint, typecheck, test, build)"), "Storybook (build + token check)" and "Preview packages" (pre-release `x.y.z-pr.<PR>.<run>`, dist-tag `pr-<PR>`). `release.yml` publishes on merge to main.
 
 ## Rules
 - Apps never restyle a component locally; change it here and release a new version.
-- Every component has a Storybook story and works in light and dark themes.
+- Every component has a Storybook story and works in light and dark themes; it must pass the axe check (`e2e/a11y.spec.ts`).
+- ui-web styles only with token classes (test `src/lib/tokens-only.test.ts`); no hex/rgb or Tailwind palette colours.
 - Breaking changes need a major version bump and a migration note.
 - Every PR that changes a package has a changeset and runs `pnpm version-packages` before merge; `scripts/check-release.mjs` stops a release that skipped it.
 - `react`, `react-dom`, `react-native` are peer dependencies; `autoInstallPeers` is off, so add what a package needs for its tests as a devDependency.

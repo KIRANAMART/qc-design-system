@@ -1,5 +1,19 @@
 /**
- * @kiranamart/ui-web: React components for KiranaMart web apps, built on shadcn/ui + Tailwind.
- * DS-1 (KAN-48) only sets up the package. Components come in KAN-50 (DS-3).
+ * @kiranamart/ui-web: KiranaMart web components (shadcn/ui on Base UI, styled only with @kiranamart/tokens).
+ * Apps import the CSS once: @import 'tailwindcss'; @import '@kiranamart/tokens/tailwind.css'; @import '@kiranamart/ui-web/styles.css';
  */
-export const PACKAGE_NAME = '@kiranamart/ui-web';
+export { cn } from './lib/cn.js';
+export * from './components/badge/index.js';
+export * from './components/button/index.js';
+export * from './components/card/index.js';
+export * from './components/checkbox/index.js';
+export * from './components/dialog/index.js';
+export * from './components/drawer/index.js';
+export * from './components/dropdown-menu/index.js';
+export * from './components/input/index.js';
+export * from './components/select/index.js';
+export * from './components/sheet/index.js';
+export * from './components/skeleton/index.js';
+export * from './components/spinner/index.js';
+export * from './components/tabs/index.js';
+export * from './components/toast/index.js';

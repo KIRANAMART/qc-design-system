@@ -8,7 +8,8 @@ export default defineConfig({
   use: { baseURL: 'http://127.0.0.1:6106', trace: 'off' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'pnpm exec vite preview --outDir storybook-static --host 127.0.0.1 --port 6106 --strictPort',
+    command:
+      'pnpm exec vite preview --outDir storybook-static --host 127.0.0.1 --port 6106 --strictPort',
     url: 'http://127.0.0.1:6106',
     reuseExistingServer: !process.env.CI
   }
