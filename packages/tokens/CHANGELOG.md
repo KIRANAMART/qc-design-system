@@ -1,5 +1,11 @@
 # @kiranamart/tokens
 
+## 0.3.0
+
+### Minor Changes
+
+- New colour role `overlay` (backdrop behind dialogs, sheets and drawers; use with opacity, e.g. `bg-overlay/40`).
+
 ## 0.2.0
 
 ### Minor Changes

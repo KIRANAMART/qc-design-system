@@ -1,0 +1,19 @@
+/* @kiranamart/ui-web styles. Import after tailwindcss and @kiranamart/tokens/tailwind.css. */
+@import 'tw-animate-css';
+/* Let the app's Tailwind generate the classes these components use. */
+@source './';
+
+/* Base styles the components expect (same as shadcn/ui's globals.css): token border colour
+   everywhere (Tailwind 4 defaults borders to currentColor) and page colours from the tokens. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+    outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+}

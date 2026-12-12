@@ -24,6 +24,8 @@ export const roleNames = [
   'border',
   'input',
   'ring',
+  /** Backdrop behind dialogs and sheets; apps use it with opacity, e.g. bg-overlay/40. */
+  'overlay',
   // quick commerce
   'success',
   'success-foreground',
@@ -82,6 +84,7 @@ export function createColorThemes(p: Primitives): Record<ThemeName, ColorTheme> 
     border: neutral[200],
     input: neutral[200],
     ring: teal[600],
+    overlay: neutral[950],
     success: green[700],
     'success-foreground': white,
     warning: amber[500],
@@ -130,6 +133,7 @@ export function createColorThemes(p: Primitives): Record<ThemeName, ColorTheme> 
     border: neutral[700],
     input: neutral[700],
     ring: teal[400],
+    overlay: p.color.black,
     success: green[700],
     'success-foreground': white,
     warning: amber[400],

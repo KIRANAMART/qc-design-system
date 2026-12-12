@@ -1,0 +1,4 @@
+/* Same CSS order an app uses: Tailwind, then tokens, then ui-web styles. */
+@import 'tailwindcss';
+@import '../packages/tokens/dist/tailwind.css';
+@import '../packages/ui-web/src/styles.css';
