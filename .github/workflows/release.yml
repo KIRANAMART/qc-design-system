@@ -37,10 +37,18 @@ jobs:
       - name: Release check (no unversioned changesets)
         run: node scripts/check-release.mjs
       - run: pnpm test
+      - name: Git identity for release tags
+        # changeset creates annotated tags, which need a committer identity on the runner.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Build and publish
         run: pnpm release
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create missing release tags
+        # Tags every package's current version if the tag does not exist yet (also backfills 0.1.0).
+        run: pnpm exec changeset git-tag
       - name: Push release tags
         run: git push origin --tags
