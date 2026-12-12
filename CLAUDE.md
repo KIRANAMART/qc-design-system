@@ -1,29 +1,33 @@
 # qc-design-system
 
-KiranaMart's own design system on shadcn/ui (approved 9 Dec 2026, docs 05 and 13). Packages:
-- `@qc/tokens`: colours, typography, spacing, radius (one source for web and mobile)
-- `@qc/ui-web`: React components built on shadcn/ui + Tailwind
-- `@qc/ui-native`: React Native components with NativeWind
-Storybook with a preview link on every PR. Published as private npm packages on GitHub Packages with semver.
+KiranaMart's own design system on shadcn/ui (approved 9 Dec 2026, docs 05 and 13). pnpm workspace, packages in `packages/`:
+- `@kiranamart/tokens`: colours, typography, spacing, radius (one source for web and mobile)
+- `@kiranamart/ui-web`: React components built on shadcn/ui + Tailwind
+- `@kiranamart/ui-native`: React Native components with NativeWind
+Published to GitHub Packages with one shared semver version (Changesets). The scope is `@kiranamart` because GitHub Packages requires the owner name as scope; docs that say `@qc/...` mean these packages.
 
 ## Status
-Empty repo. The monorepo setup comes in **KAN-48 (DS-1)**, tokens in KAN-49, web components in KAN-50.
+KAN-48 (DS-1) set up the workspace, build, tests, CI and release. Tokens come in KAN-49, web components in KAN-50. Storybook comes with the first components.
 
-## Commands (planned, pnpm workspaces + Node 22)
+## Commands (pnpm 10, Node 22)
 | Task | Command |
 |---|---|
 | Install | `pnpm install` |
-| Storybook | `pnpm storybook` |
-| Build all packages | `pnpm build` |
-| **Tests** | none yet; component tests (Vitest) and visual checks come with DS-1/DS-3 |
-| Release | Changesets: `pnpm changeset`, then CI publishes |
+| Build all packages | `pnpm build` (tsc per package into `dist/`) |
+| Type check | `pnpm typecheck` |
+| Lint / format | `pnpm lint` (oxlint), `pnpm format` (oxfmt) |
+| **Tests** | `pnpm test` (Vitest, files `packages/*/src/**/*.test.ts(x)`) |
+| Release | `pnpm changeset`, then `pnpm version-packages` in the same PR; the `release` workflow publishes after merge |
 
-Update this table when DS-1 lands.
+CI: `pr-checks.yml` runs governance + shared `node-quality.yml@v1` (required check "quality / Node quality (lint, typecheck, test, build)") and "Preview packages" (pre-release `x.y.z-pr.<PR>.<run>`, dist-tag `pr-<PR>`). `release.yml` publishes on merge to main.
 
 ## Rules
 - Apps never restyle a component locally; change it here and release a new version.
 - Every component has a Storybook story and works in light and dark themes.
 - Breaking changes need a major version bump and a migration note.
+- Every PR that changes a package has a changeset and runs `pnpm version-packages` before merge; `scripts/check-release.mjs` stops a release that skipped it.
+- `react`, `react-dom`, `react-native` are peer dependencies; `autoInstallPeers` is off, so add what a package needs for its tests as a devDependency.
+- The npm token never goes in the repo `.npmrc` (registry line only).
 
 ## How we work (all KiranaMart repos)
 - Every change starts from a Jira ticket in project **KAN** (kiranamartshop.atlassian.net).

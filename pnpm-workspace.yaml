@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+
+# Packages declare react / react-native as peers. Don't auto-install them here;
+# each component ticket adds what it needs as a devDependency.
+autoInstallPeers: false

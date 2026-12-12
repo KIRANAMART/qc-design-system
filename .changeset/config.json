@@ -1,0 +1,9 @@
+{
+  "baseBranch": "main",
+  "access": "public",
+  "commit": false,
+  "fixed": [["@kiranamart/tokens", "@kiranamart/ui-web", "@kiranamart/ui-native"]],
+  "updateInternalDependencies": "patch",
+  "changelog": "@changesets/cli/changelog",
+  "ignore": []
+}

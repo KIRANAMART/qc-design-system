@@ -1,5 +1,7 @@
 # PR checks for this repo. Governance rules live in KIRANAMART/qc-ci-templates.
-# Lint, type-check, tests and build jobs are added to this file when the app code lands (ticket CI-1).
+# quality = shared lint, typecheck, unit tests (Vitest), build of all packages.
+# preview = publishes a pre-release of every package to GitHub Packages (dist-tag pr-<number>),
+#           so an app can try the change before merge. It never touches the "latest" tag.
 name: pr-checks
 
 on:
@@ -20,3 +22,34 @@ jobs:
     secrets:
       JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
       JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+
+  quality:
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/node-quality.yml@v1
+
+  preview:
+    name: Preview packages
+    needs: quality
+    # Only for branches of this repo (fork and Dependabot PRs get no write token).
+    if: github.event.action != 'edited' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@kiranamart'
+      - run: pnpm install --frozen-lockfile
+      - name: Set pre-release versions
+        run: node scripts/preview-version.mjs ${{ github.event.pull_request.number }} ${{ github.run_number }}
+      - run: pnpm build
+      - name: Publish preview
+        run: pnpm -r publish --tag pr-${{ github.event.pull_request.number }} --no-git-checks --force
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
