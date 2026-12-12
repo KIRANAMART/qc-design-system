@@ -28,7 +28,7 @@ export type Primitives = {
     teal: Scale;
     saffron: Scale;
     neutral: Scale;
-    red: Pick<Scale, 500 | 600 | 700>;
+    red: Pick<Scale, 400 | 500 | 600 | 700>;
     green: Pick<Scale, 600 | 700>;
     amber: Pick<Scale, 400 | 500>;
     blue: Pick<Scale, 600 | 700>;
@@ -96,7 +96,7 @@ export const primitives: Primitives = {
       900: '#141B22',
       950: '#0B1015'
     },
-    red: { 500: '#EF4444', 600: '#DC2626', 700: '#B91C1C' },
+    red: { 400: '#F87171', 500: '#EF4444', 600: '#DC2626', 700: '#B91C1C' },
     green: { 600: '#16A34A', 700: '#15803D' },
     amber: { 400: '#FBBF24', 500: '#F59E0B' },
     blue: { 600: '#2563EB', 700: '#1D4ED8' },

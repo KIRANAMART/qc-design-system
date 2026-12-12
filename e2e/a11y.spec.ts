@@ -23,6 +23,12 @@ for (const story of stories) {
   test(`a11y: ${story.id}`, async ({ page }) => {
     await page.goto(`/iframe.html?viewMode=story&id=${story.id}`);
     await page.locator('#storybook-root > *').first().waitFor();
+    // Stories that fetch (DataTable) settle once nothing is busy; Loading stories stay busy, so cap the wait.
+    await page
+      .waitForFunction(() => !document.querySelector('[aria-busy="true"]'), undefined, {
+        timeout: 2000
+      })
+      .catch(() => undefined);
     // Let open/enter animations finish so contrast is measured on the final colours
     // (endless ones like the spinner and skeleton pulse are ignored).
     await page.waitForFunction(() =>
