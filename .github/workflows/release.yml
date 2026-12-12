@@ -1,0 +1,46 @@
+# Release: after a merge to main, publish every package whose version is not yet in
+# GitHub Packages, then push the git tags (e.g. @kiranamart/tokens@0.1.0).
+# Versions are bumped in the PR itself (`pnpm changeset` + `pnpm version-packages`), so this
+# workflow never commits to main.
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # push release tags
+  packages: write   # publish to GitHub Packages
+
+jobs:
+  release:
+    name: Publish packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@kiranamart'
+      - run: pnpm install --frozen-lockfile
+      - name: Release check (no unversioned changesets)
+        run: node scripts/check-release.mjs
+      - run: pnpm test
+      - name: Build and publish
+        run: pnpm release
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push release tags
+        run: git push origin --tags
