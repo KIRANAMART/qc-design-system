@@ -20,6 +20,8 @@ Node 22 and pnpm 10 (`corepack enable`).
 | Type check | `pnpm typecheck` |
 | Lint / format | `pnpm lint`, `pnpm format` |
 | Tests | `pnpm test` (Vitest, `packages/*/src/**/*.test.ts(x)`) |
+| Storybook | `pnpm storybook` → http://localhost:6006 (Tokens pages; light/dark switch in the toolbar) |
+| Storybook check | `pnpm build-storybook && pnpm test:e2e` (Playwright) |
 
 ## Release (Changesets)
 1. In your KAN PR, run `pnpm changeset`: pick the bump (patch = fix, minor = new component, major = breaking change + migration note) and write one changelog line.

@@ -1,6 +1,6 @@
 {
   "name": "@kiranamart/tokens",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Design tokens: colours, typography, spacing, radius for web and mobile",
   "license": "UNLICENSED",
   "repository": {
@@ -12,20 +12,24 @@
     "dist"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./tailwind.css": "./dist/tailwind.css"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/write-css.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   }
 }
