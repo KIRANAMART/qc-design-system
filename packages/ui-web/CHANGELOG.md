@@ -1,5 +1,11 @@
 # @kiranamart/ui-web
 
+## 0.5.0
+
+### Minor Changes
+
+- KAN-52: first shared admin components: PriceTag (+ formatINR, Indian grouping from integer paise), OrderStatusBadge (+ ORDER_STATUSES), PermissionGate (+ PermissionProvider, hasPermission), PageHeader, EmptyState and StatCard, each with stories and tests.
+
 ## 0.4.0
 
 ### Minor Changes
