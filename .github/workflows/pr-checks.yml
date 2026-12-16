@@ -2,6 +2,8 @@
 # quality = shared lint, typecheck, unit tests (Vitest), build of all packages.
 # preview = publishes a pre-release of every package to GitHub Packages (dist-tag pr-<number>),
 #           so an app can try the change before merge. It never touches the "latest" tag.
+# storybook-preview (KAN-51) = puts the built Storybook on GitHub Pages under /pr-<number>/ and
+#           posts the link as one PR comment (updated on every push, deleted when the PR closes).
 name: pr-checks
 
 on:
@@ -59,6 +61,8 @@ jobs:
     if: github.event.action != 'edited'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      built: ${{ steps.build.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
@@ -70,6 +74,7 @@ jobs:
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium
       - name: Build Storybook
+        id: build
         run: pnpm build-storybook
       - name: Check Tokens page
         run: pnpm test:e2e
@@ -89,6 +94,41 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  # KAN-51: Storybook link on every PR. Runs when the build worked, even if the axe/token check
+  # failed, so reviewers can see the problem. Free GitHub Pages (public repo), no extra account.
+  storybook-preview:
+    name: Storybook preview link
+    needs: storybook
+    # Fork and Dependabot PRs get no write token, so they get no preview.
+    if: >-
+      !cancelled() && needs.storybook.outputs.built == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # No shared concurrency group: a third queued run would cancel the second one. Parallel
+    # writers to gh-pages are handled by the script (fetch, re-apply, retry the push).
+    permissions:
+      contents: write        # push to the gh-pages branch only
+      pull-requests: write   # post the link comment
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: storybook-static
+          path: storybook-static
+      - name: Publish to GitHub Pages
+        run: scripts/storybook-pages.sh publish pr-${{ github.event.pull_request.number }} storybook-static
+      - name: Comment the link on the PR
+        run: |
+          url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/pr-${PR}/"
+          scripts/storybook-pr-comment.sh "$PR" "$url"
+          echo "Storybook preview: $url" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
 
   # KAN-70: SAST (Semgrep + CodeQL) and dependency audit, shared from qc-ci-templates.
   security:

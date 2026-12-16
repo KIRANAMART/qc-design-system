@@ -1,0 +1,42 @@
+# KAN-51: Storybook on GitHub Pages (branch gh-pages, https://kiranamart.github.io/qc-design-system/).
+# - push to main: publish the merged Storybook under /main/ (the "latest" link for designers).
+# - PR closed (merged or not): delete that PR's /pr-<number>/ preview.
+# PR previews themselves are published by pr-checks.yml (job "Storybook preview link").
+name: storybook-pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # push to the gh-pages branch only (main is protected by the ruleset)
+
+jobs:
+  main:
+    name: Publish main Storybook
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build-storybook
+      - run: scripts/storybook-pages.sh publish main storybook-static
+
+  cleanup:
+    name: Delete PR Storybook preview
+    # Fork PRs never got a preview (and their token can't write).
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/storybook-pages.sh remove pr-${{ github.event.pull_request.number }}
