@@ -54,6 +54,23 @@ const { data, isFetching } = useQuery({ queryKey: ['orders', query], queryFn: ()
 ```
 Search waits 300 ms after typing; every search/filter/sort change goes back to page 1.
 
+## Admin components (KAN-52)
+| Component | Notes |
+|---|---|
+| PriceTag, `formatINR(paise)` | money in integer paise, Indian grouping: `formatINR(12345600)` = `₹1,23,456.00`; `mrp` shows a struck-through MRP; `hidePaise` |
+| OrderStatusBadge | `status` from `ORDER_STATUSES` (doc 08 states), one fixed colour + label per state; `label` overrides the text (Hindi) |
+| PermissionGate | hides children unless the user has the code (`orders.cancel`, `orders.*`, `*`); `permission` string or list, `mode` any/all, `fallback`. Wrap the app once in `<PermissionProvider permissions={user.permissions}>`. UI hiding only; the server check stays |
+| PageHeader | one `h1` + `description` + `actions` (+ `eyebrow` for breadcrumbs) |
+| EmptyState | `icon`, `title`, `description`, `action` for empty lists |
+| StatCard | KPI tile: `label`, `value`, `delta` % (`invertDelta` when a fall is good), `loading` skeleton |
+
+```tsx
+<PermissionProvider permissions={user.permissions}>
+  <PageHeader title='Orders' actions={<PermissionGate permission='orders.export'><Button>Export</Button></PermissionGate>} />
+  <OrderStatusBadge status='out_for_delivery' /> <PriceTag amount={12345600} mrp={15000000} />
+</PermissionProvider>
+```
+
 ## Rules
 - Style only with token classes (`bg-primary`, `text-muted-foreground`, `bg-overlay/40`). A test fails on hex/rgb colours or Tailwind palette classes like `bg-red-500`.
 - Every component has stories (light + dark) and passes the axe accessibility check in `e2e/a11y.spec.ts`.
