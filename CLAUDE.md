@@ -7,7 +7,7 @@ KiranaMart's own design system on shadcn/ui (approved 9 Dec 2026, docs 05 and 13
 Published to GitHub Packages with one shared semver version (Changesets). The scope is `@kiranamart` because GitHub Packages requires the owner name as scope; docs that say `@qc/...` mean these packages.
 
 ## Status
-KAN-48 (DS-1) set up the workspace, build, tests, CI and release. KAN-49 (DS-2) added the tokens (green theme) and the web Storybook. KAN-50 added the web components (shadcn/ui on Base UI): PR A base components, PR B Form (`useAppForm`), Stepper (for Stepperize) and server-side DataTable; usage in `packages/ui-web/README.md`. Native Storybook with APP-3.
+KAN-48 (DS-1) set up the workspace, build, tests, CI and release. KAN-49 (DS-2) added the tokens (green theme) and the web Storybook. KAN-50 added the web components (shadcn/ui on Base UI): PR A base components, PR B Form (`useAppForm`), Stepper (for Stepperize) and server-side DataTable; usage in `packages/ui-web/README.md`. KAN-52 added shared admin components (PriceTag, OrderStatusBadge, PermissionGate, PageHeader, EmptyState, StatCard). KAN-51 publishes Storybook to GitHub Pages: every PR gets a preview link comment, `main` is always at `/main/`. Native Storybook with APP-3.
 
 ## Commands (pnpm 10, Node 22)
 | Task | Command |
@@ -21,7 +21,7 @@ KAN-48 (DS-1) set up the workspace, build, tests, CI and release. KAN-49 (DS-2) 
 | **Storybook check** | `pnpm build-storybook && pnpm test:e2e` (Playwright, `e2e/`: token check + axe accessibility check on every component story) |
 | Release | `pnpm changeset`, then `pnpm version-packages` in the same PR; the `release` workflow publishes after merge |
 
-CI: `pr-checks.yml` runs governance + shared `node-quality.yml@v1` (required check "quality / Node quality (lint, typecheck, test, build)"), "Storybook (build + token check)" and "Preview packages" (pre-release `x.y.z-pr.<PR>.<run>`, dist-tag `pr-<PR>`). `release.yml` publishes on merge to main.
+CI: `pr-checks.yml` runs governance + shared `node-quality.yml@v1` (required check "quality / Node quality (lint, typecheck, test, build)"), "Storybook (build + token check)" "Preview packages" (pre-release `x.y.z-pr.<PR>.<run>`, dist-tag `pr-<PR>`) and "Storybook preview link" (KAN-51: `scripts/storybook-pages.sh` pushes the build to branch `gh-pages` under `pr-<PR>/`, `scripts/storybook-pr-comment.sh` keeps one link comment). `storybook-pages.yml` publishes `main/` on merge and deletes a PR's folder when it closes. Site: https://kiranamart.github.io/qc-design-system/ (Settings > Pages = branch `gh-pages`, `/`). `release.yml` publishes on merge to main.
 
 ## Rules
 - Apps never restyle a component locally; change it here and release a new version.

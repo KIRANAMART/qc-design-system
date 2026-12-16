@@ -21,6 +21,7 @@ Node 22 and pnpm 10 (`corepack enable`).
 | Lint / format | `pnpm lint`, `pnpm format` |
 | Tests | `pnpm test` (Vitest, `packages/*/src/**/*.test.ts(x)`) |
 | Storybook | `pnpm storybook` → http://localhost:6006 (Tokens pages + components; light/dark switch in the toolbar, Accessibility tab per story) |
+| Storybook online | https://kiranamart.github.io/qc-design-system/main/ (latest `main`); every PR gets its own link `.../pr-<number>/` as a PR comment |
 | Storybook check | `pnpm build-storybook && pnpm test:e2e` (Playwright: tokens + axe accessibility on every story) |
 
 ## Release (Changesets)
