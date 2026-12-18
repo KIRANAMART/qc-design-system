@@ -10,3 +10,6 @@ storybook-static/
 *storybook.log
 playwright-report/
 test-results/
+
+# Claude Code personal settings (KAN-24)
+.claude/settings.local.json
